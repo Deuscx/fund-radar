@@ -1,0 +1,21 @@
+{
+  "funds": [
+    { "code": "008163", "name": "南方标普红利低波50ETF联接A" },
+    { "code": "026211", "name": "平安科技精选混合发起式C" },
+    { "code": "012348", "name": "天弘恒生科技ETF联接A" },
+    { "code": "025209", "name": "永赢先锋半导体智选混合发起C" },
+    { "code": "019767", "name": "景顺长城科创50指数增强A" },
+    { "code": "004814", "name": "中欧红利优享混合A" }
+  ],
+  "strategy": {
+    "maWindow": 250,
+    "deviationBuy": -0.10,
+    "deviationTakeProfit": 0.25,
+    "percentileWindow": 500,
+    "percentileLow": 0.30,
+    "percentileHigh": 0.80,
+    "recentWindow": 20,
+    "volLow": 0.006,
+    "volHigh": 0.014
+  }
+}

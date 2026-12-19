@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "deus.fund-radar",
+  "name": "Fund radar",
+  "version": "1.0.0",
+  "author": "deus",
+  "description": "Tracks open-end funds from Eastmoney and shows DCA / buy / take-profit signals in the bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Fund radar",
+    "description": "Tracks funds and shows DCA, buy and take-profit signals",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
