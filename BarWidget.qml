@@ -36,6 +36,15 @@ BarWidget {
 
   property int buyCount: 0
   property int exitCount: 0
+
+  // ---- Market colors: red for up, green for down (Chinese convention).
+  // Overridable per theme via shell.toml keys fund-radar.up / fund-radar.down.
+  readonly property string upColor: Commons.Color.pick("fund-radar.up", "#d16d5a")
+  readonly property string downColor: Commons.Color.pick("fund-radar.down", "#5fae85")
+  function changeColor(change) {
+    if (!isFinite(change) || change === 0) return String(Commons.Color.muted)
+    return change > 0 ? root.upColor : root.downColor
+  }
   // Preview/testing hook: >= 0 forces the actionable badge regardless of live counts.
   property int badgeOverride: -1
   readonly property int actionableCount: badgeOverride >= 0 ? badgeOverride : buyCount + exitCount
@@ -436,20 +445,45 @@ BarWidget {
             font.pixelSize: Style.font.body
           }
 
-          Text {
+          Row {
             width: parent.width
             visible: fundCard.modelData.ready && fundCard.modelData.data
-            textFormat: Text.PlainText
-            text: {
-              var d = fundCard.modelData.data
-              if (!d) return ""
-              return strings.t("fund.nav").arg(Commons.I18n.formatNumber(d.nav, 4))
-                + "  ·  " + d.date
-                + "  ·  " + strings.t("fund.day").arg(Commons.I18n.formatNumber(d.change * 100, 2) + "%")
+            spacing: Style.space(6)
+
+            Text {
+              width: parent.width - changeText.implicitWidth - parent.spacing
+              visible: fundCard.modelData.ready && fundCard.modelData.data
+              textFormat: Text.PlainText
+              elide: Text.ElideRight
+              text: {
+                var d = fundCard.modelData.data
+                if (!d) return ""
+                return strings.t("fund.nav").arg(Commons.I18n.formatNumber(d.nav, 4))
+                  + "  ·  " + d.date
+              }
+              color: Commons.Color.popups.text
+              font.family: Style.font.family
+              font.pixelSize: Style.font.body
             }
-            color: Commons.Color.popups.text
-            font.family: Style.font.family
-            font.pixelSize: Style.font.body
+
+            Text {
+              id: changeText
+              visible: fundCard.modelData.ready && fundCard.modelData.data
+              textFormat: Text.PlainText
+              text: {
+                var d = fundCard.modelData.data
+                if (!d) return ""
+                var sign = d.change > 0 ? "+" : ""
+                return strings.t("fund.day").arg(sign + Commons.I18n.formatNumber(d.change * 100, 2) + "%")
+              }
+              color: {
+                var d = fundCard.modelData.data
+                return d ? root.changeColor(d.change) : Commons.Color.muted
+              }
+              font.family: Style.font.family
+              font.pixelSize: Style.font.body
+              font.bold: true
+            }
           }
 
           Text {
@@ -508,7 +542,9 @@ BarWidget {
                 if (vals[i] > mx) mx = vals[i]
               }
               var range = mx - mn > 0 ? mx - mn : 1
-              ctx.strokeStyle = Qt.rgba(0.5, 0.5, 0.5, 1)
+              var trend = vals[vals.length - 1] - vals[0]
+              ctx.strokeStyle = trend > 0 ? root.upColor
+                : (trend < 0 ? root.downColor : String(Commons.Color.muted))
               ctx.lineWidth = 1.5
               ctx.beginPath()
               for (var j = 0; j < vals.length; j++) {
